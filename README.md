@@ -4,7 +4,7 @@
 
 # MeterMac
 
-**轻量级 RK-X3 / RK-X3 SE USB 充电测试仪跨平台上位机**
+ **USB 充电测试仪跨平台上位机**
 
 [![Version](https://img.shields.io/badge/version-0.5.0--beta13-36d67e?style=flat-square)](#下载与使用)
 [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%2011%20%7C%20WebHID-539bff?style=flat-square)](#下载与使用)
@@ -19,7 +19,7 @@
 
 ## 核心特性
 
-- **零驱动原生直连**：通过 USB HID（`2E3C:AF03`）直连 RK-X3 / RK-X3 SE，原生后台独立线程读取与 1 秒自动心跳，窗口最小化或高负载不丢帧。
+- **零驱动原生直连**：通过 USB HID（`2E3C:AF03`）直连 ，原生后台独立线程读取与 1 秒自动心跳，窗口最小化或高负载不丢帧。
 - **高性能实时曲线**：支持最高全速实收帧（1 / 5 / 10 / 50 / 100 SPS 或全部实收帧）、主副双图、自定义标题、区间缩放测量、自动停止与超长记录自动分段。
 - **快充协议分析**：自动监听并解码 USB PD 3.0/3.1/3.2（FIX / PPS / SPR AVS / EPR）、E-Marker、UFCS、vivo VFC 及表端能力检测结果，支持报文与曲线联动定位。
 - **多格式导入导出**：支持完整归档与分块流式 CSV导入导出，支持离线回放。
@@ -56,10 +56,13 @@
 ├── macos/                # macOS 原生客户端宿主（Swift + WKWebView + IOKit HID）
 └── scripts/              # 单文件 HTML 打包、原生钩子注入与全平台构建脚本
 ```
-
+---
 
 
 ## 安全边界
 
 - 本项目仅使用只读监听与测量指令（`0x00 / 0x03 / 0x05 / 0x06 / 0x12 / 0xFF`），原生发送层会拦截任何未授权或固件写入指令。
 - 未签名桌面包首次打开时，macOS 若提示「无法验证开发者」可在「系统设置 → 隐私与安全性」中放行；Windows 若出现 SmartScreen 提示点击「更多信息 → 仍要运行」即可。
+---
+## 特别感谢
+在此特别感谢 **瑞垦科技** 对本项目的支持
