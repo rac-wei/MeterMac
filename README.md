@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/icon.png" width="96" alt="MeterMac" />
+
 # MeterMac
 
 **轻量级 RK-X3 / RK-X3 SE USB 充电测试仪跨平台上位机**
