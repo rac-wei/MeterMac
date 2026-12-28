@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; worker-src blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>MeterMac 0.5.0-beta13 · RK-X3 / X3 SE 充电记录仪</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--ink:#e7edf5;--dim:#a0b2c6;--edge:#334255;--panel:#182432;--cyan:#41d3dd;--teal:#35d67b;--blue:#539bff}
+body{margin:0;background:#101720;color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:2020px;margin:auto;padding:13px 18px 24px}
+header,.row,.tools,.key,footer,.field,.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,.row,footer,.field{justify-content:space-between}header{padding-bottom:11px;border-bottom:1px solid var(--edge)}
+h1,h2{margin:0;font-size:16px}h1{font-size:19px;letter-spacing:-.6px;margin-right:12px}h1 em{color:var(--cyan);font-style:normal}
+small,.dim,footer,summary,#hint{color:var(--dim);font-size:12px}
+button,input{font:inherit;color:inherit;border:1px solid var(--edge);background:#1c2a3a;border-radius:6px;padding:7px 11px;cursor:pointer}
+button:hover:not(:disabled){background:#2c4056}button:disabled,input:disabled{opacity:.4;cursor:default}
+button.active,.primary{color:var(--cyan);border-color:#277580;background:#10353f}
+button.stop{color:#ff9993;border-color:#a7474d;background:#48282c}
+#run{background:#36d67e;color:#082413;border-color:transparent;font-weight:650;min-width:104px}
+#run.stop{background:#ff756b;color:#250c0e}
+#run:hover:not(:disabled){filter:brightness(1.12)}
+#state{color:var(--dim);font-size:13px}#state[data-mode="live"]{color:var(--teal)}
+#status{font-size:13px;color:var(--dim);line-height:1.5}#status.alert{color:#ffad82}
+.metrics{display:grid;grid-template-columns:1fr repeat(3,1.18fr) 1.28fr;gap:9px;margin:12px 0 9px}
+section,article,.box,.block{background:var(--panel);border-radius:10px;border:1px solid #273649;padding:14px}
+article{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:7px}
+article b{font-size:clamp(21px,2.5vw,44px);letter-spacing:-.5px;line-height:1.25;overflow-wrap:anywhere}
+article label{font-size:13px;font-weight:600}
+article:nth-child(2){background:#103a2c;color:#44e686;border-color:#1a6544}
+article:nth-child(3){background:#132f54;color:#6daaff;border-color:#265898}
+article:nth-child(4){background:#43252e;color:#ff8889;border-color:#824451}
+#info,#pins{white-space:pre-line;line-height:1.55;font-size:13px;overflow-wrap:anywhere}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;margin-bottom:10px;padding:10px 13px}
+.controls label,.controls input{font-size:13px}
+input[type=number]{width:73px;padding:6px;cursor:text}input[type=checkbox],input[type=range]{accent-color:var(--cyan);vertical-align:middle}
+section{background:#0b1119;margin:9px 0}
+.tools{gap:7px}.bar{gap:7px;margin:12px 0 6px}
+.bar button{font-size:12px;padding:5px 8px;color:var(--dim);background:#141f2b}
+.bar button[aria-pressed=true]{color:var(--c);border-color:var(--c);background:#18232f}
+.bar button:before{content:"";display:inline-block;border-radius:50%;width:7px;height:7px;margin-right:6px;background:var(--c)}
+canvas{display:block;width:100%;height:clamp(235px,39vh,610px);margin:8px 0;cursor:crosshair}
+#aux{height:165px;border-top:1px solid var(--edge)}
+#hint,#delta{line-height:1.7;overflow-wrap:anywhere;min-height:20px}#delta{color:#ffd383}
+input.plotTitle{font-size:15px;font-weight:550;color:#c4d3df;background:transparent;border:1px solid transparent;text-align:center;min-width:0;width:min(340px,100%);padding:6px 10px}
+input.plotTitle:hover{border-color:var(--edge)}
+input.plotTitle:focus{border-color:var(--cyan);background:#0b1723;outline:none}
+#auxTitle{display:block;margin:10px auto 0}
+#auxTitle::placeholder{color:var(--dim)}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--edge);margin-top:9px;padding-top:10px;gap:9px}
+.summary b{display:block;margin-top:3px;font-size:17px}
+footer{margin-top:12px}summary{cursor:pointer}
+pre{max-height:200px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+#zoom input{width:35%;flex:1;min-width:70px}
+#settings{position:fixed;inset:0;z-index:10;background:#000a;display:grid;place-items:center;padding:16px}
+#settings .block{width:min(500px,95vw);padding:24px;max-height:92vh;overflow:auto;box-shadow:0 20px 70px #000b}
+.field{margin:10px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+table{font-size:13px;border-collapse:collapse;width:100%;text-align:left}
+th,td{padding:8px;border-bottom:1px solid #2b3948;white-space:nowrap}th{position:sticky;top:0;color:var(--dim);background:#14202c}
+#packets tr{cursor:pointer}#packets tr:hover,#packets tr.chosen{background:#1b4350}
+.scroll{max-height:42vh;overflow:auto;margin:10px 0}#detail{color:var(--cyan);max-height:130px}
+#query{max-width:160px;cursor:text}
+@media(max-width:940px){main{padding:10px}.metrics{grid-template-columns:repeat(3,1fr)}article,section{padding:10px}.tools{gap:5px}button{padding:6px 8px}article b{font-size:clamp(14px,3.2vw,28px)}.summary{grid-template-columns:1fr 1fr}}
+.levels{display:grid;gap:3px}.levels small{color:inherit;font-size:12px;overflow-wrap:anywhere}
+.metrics article b{font-size:clamp(19px,2.24vw,39px)}
+#emPanel,.gate,#pdPanel{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 15px;margin:12px 0 6px;padding:10px 12px;background:#142334;border-radius:7px;line-height:1.6;font-size:13px}
+#ppsPanel{display:flex;align-items:center;flex-wrap:wrap;gap:8px 15px;font-size:13px;padding:8px 12px;background:#142638;border-radius:7px;margin-top:6px}
+#ppsTotals{color:#8ee8d9}#ppsLast{flex:1;color:#b7cddf}#showRequests{font-size:12px}
+#pdPanel{background:#102b30;margin-bottom:0}
+#pdSummary{flex:1 1 360px;overflow-wrap:anywhere}#pdValid{font-variant-numeric:tabular-nums;color:#b3ced1}
+#pdPanel strong,#emPanel strong{color:#69ded6}#emValue{flex:1 1 240px}
+#timing{display:block;line-height:1.6;margin:8px 0;color:#f9c476}
+#packets td:last-child{white-space:normal;min-width:230px;line-height:1.6}
+#statbox{margin:8px 0 15px}
+@media(min-width:1520px){.metrics article b{font-size:clamp(22px,1.68vw,35px)}}
+@media(max-width:940px){.metrics article b{font-size:clamp(14px,3.3vw,28px)}}
+#streamInfo{font-size:12px;line-height:1.7;margin-top:9px}
+#rxRate{color:#87ded4}
+#rawReports{margin:10px 0}#rawReports[open]{padding:12px;background:#142638;border-radius:8px}
+#rawReports .tools{margin-top:12px}
+/*STYLE*/
+</style>
+<main>
+<header>
+<div class="tools"><h1><svg width="29" height="29" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="#59dfcd"/><path d="M5 19h5l4-11 4 16 4-11 2 6h3" stroke="#0a292d" stroke-width="2.8" stroke-linejoin="round"/></svg>Meter<em>Mac</em></h1>
+<span class="model" id="deviceFamily">X3 / X3 SE</span>
+<nav><button class="active" id="dataTab">数据记录</button><button id="analysisTab">协议分析</button></nav>
+</div><div class="tools topRight">
+<button id="file" aria-expanded="false" aria-controls="menu">文件</button>
+<input type="file" id="picker" multiple accept=".rdb,.rpd,.rud,.mmx,.bin,.csv,.json" hidden>
+<button id="config">设置</button>
+
+<span id="state">未连接</span><button id="link" class="primary">连接电流表</button></div>
+</header>
+<div id="menu" hidden>
+<button id="load">导入记录…</button><button id="archive">导出记录…</button><button id="standard">导出测量 CSV</button><button id="extra">导出明细 CSV</button><button id="windowCSV" title="按当前时间范围导出全部已记录点，保留原始时间和累计量">导出可见区间 CSV</button><button id="protoSave">导出协议 CSV</button><button id="exit">退出</button>
+</div>
+
+
+<div class="deck">
+<div class="metrics" id="meters">
+<article id="contract" data-protocol="">
+<div class="ctop"><label id="contractTitle">当前协议</label><span id="contractVersion" hidden></span></div>
+<div class="wordmarks"><img id="logoPD" src="{{PD}}" alt="PD" hidden><span id="modeDivider" aria-hidden="true" hidden></span><img id="logoFIX" src="{{FIX}}" alt="FIX" hidden><img id="logoAVS" src="{{AVS}}" alt="AVS" hidden><img id="logoPPS" src="{{PPS}}" alt="PPS" hidden><img id="logoVFC" src="{{VFC}}" alt="VFC" hidden><img id="logoUFCS" src="{{UFCS}}" alt="UFCS" hidden><img id="logoMeter" alt="" hidden><span id="contractState">待连接</span></div>
+<small id="contractInfo">连接后识别协议</small></article>
+<article><label>电压 <span>VBUS</span></label><div class="reading"><b id="V">—</b> <i>V</i></div><div class="levels" title="全部已记录样本的最大值与算术平均值"><small id="vpeak">最大值　—</small><small id="vavg">平均值　—</small></div></article>
+<article><label>电流 <span>IBUS</span></label><div class="reading"><b id="A">—</b> <i>A</i></div><div class="levels" title="全部已记录样本的最大值与算术平均值"><small id="apeak">最大值　—</small><small id="aavg">平均值　—</small></div></article>
+<article><label>功率 <span>PWR</span></label><div class="reading"><b id="W">—</b> <i>W</i></div><div class="levels" title="全部已记录样本的最大值与算术平均值"><small id="wpeak">最大值　—</small><small id="wavg">平均值　—</small></div></article>
+<article class="signal"><label>数据线电压</label><div id="pins"><div>D+<strong id="pin0">—</strong></div><div>D−<strong id="pin1">—</strong></div><div>CC1<strong id="pin2">—</strong></div><div>CC2<strong id="pin3">—</strong></div></div></article>
+</div>
+<div class="row strip"><div class="tools"><span id="info">未连接设备</span><span id="deviceTemp">温度　—</span><span id="rxRate">等待连接</span></div><span id="routeNow" hidden></span></div>
+<div class="controls box">
+<div class="choices" role="group" aria-label="采样率"><span>采样 · SPS</span><input id="period" type="hidden" value="100">
+<button id="rateAll" title="全部实收帧">全部</button><button id="rate1">1</button><button id="rate5">5</button><button id="rate10">10</button><button id="rate50">50</button><button id="rate100">100</button></div>
+<label>缓存 <input id="depth" type="number" min="1" max="200" step="1" value="100"> MB</label><small id="estimate" title="单段点数预算，满后自动分段继续记录。已封存段另占空间。"></small>
+<label class="autoStop"><input id="auto" type="checkbox">自动停止</label>
+<div class="choices" role="group" aria-label="自动停止触发依据"><input id="basis" type="hidden" value="W"><button id="byW">功率</button><button id="byA">电流</button></div><label>低于 <input id="threshold" type="number" min="0" value="3.0" step="0.1"> <span id="unit">W</span></label>
+<label>持续 <input id="hold" type="number" min="1" max="86400" value="10"> 秒</label>
+<label><input type="checkbox" id="system">使用系统时间</label>
+</div>
+</div>
+<div class="row actions"><div id="status" role="status">先连接电流表，再接入负载，以便捕获完整握手。</div>
+<div class="tools"><button id="clear" disabled>清空</button><button id="export" disabled>导出 CSV</button><button id="run" disabled>开始记录</button></div></div>
+<section id="parts" hidden><b>已分段 · 正在显示当前段</b>　<small>请在关闭页面前下载各段。可用「文件 → 导入记录」打开分段，再导出 CSV。</small></section>
+<section id="analyzer" hidden>
+<div class="row"><h2 id="analysisTitle">协议分析</h2><div class="tools"><span id="packetCount"></span><input id="query" type="search" placeholder="筛选消息或 HEX"><button id="prior">上一页</button><button id="next">下一页</button></div></div>
+<div id="meterReport" hidden></div>
+<div id="detection" hidden>
+<div class="row"><div><strong>表端检测结果</strong>　<small>最近一组支持能力，与当前握手分开显示</small></div>
+<button id="levelToggle" hidden aria-controls="levelBody" aria-expanded="false">档位详情</button></div>
+<div id="detectionText"></div>
+<div id="levelBody" hidden>
+<small class="levelSource">仅列出本次检测收到的能力。未上报的协议和档位不会显示。</small>
+<div class="levelGrid">
+<div id="pdLevels" hidden><h3>PD 供电档位　<small id="levelCount"></small></h3>
+<table><thead><tr><th>档位</th><th>类型</th><th>电压</th><th>最大电流 / 功率</th></tr></thead><tbody id="levelRows"></tbody></table></div>
+<div id="otherLevels" hidden><h3>其他协议</h3><div id="otherRows"></div></div>
+</div>
+<span role="status" id="levelNote"></span> <button id="levelRetry" hidden>重新读取</button>
+</div></div>
+<div id="pdPanel" hidden><strong>PD 协商</strong><span id="pdSummary"></span><span id="pdValid"></span></div>
+<div id="ppsPanel" hidden><span id="ppsTotals"></span><span id="ppsLast"></span><button id="showRequests">仅看请求</button></div>
+<div id="emPanel"  hidden><strong>E-Marker</strong><span id="emValue"></span></div>
+<div class="scroll"><table><thead><tr><th>序号</th><th>时间</th><th>报文类型</th><th>方向 / 目标</th><th>消息</th><th>ID</th><th>版本</th><th>VBUS / IBUS</th><th>说明</th></tr></thead><tbody id="packets"></tbody></table></div>
+<button id="focusPacket" hidden>定位曲线</button><pre id="detail">选择一条消息查看原始字节。</pre>
+</section>
+<section id="chart">
+<div class="row"><div class="tools"><button id="sub">副图</button><button id="measure">测量</button><button id="stats">统计</button></div>
+<input id="chartTitle" class="plotTitle" aria-label="主图标题" maxlength="100" value="实时测量曲线" placeholder="实时测量曲线" autocomplete="off" title="点击编辑主图标题">
+<input type="hidden" id="range" value="120">
+<div id="spans" role="group" aria-label="时间范围"><button id="span30">近 30 秒</button><button id="span120" aria-pressed="true">近 2 分钟</button><button id="span600">近 10 分钟</button><button id="span0">全部记录</button><button id="spanCustom">选定区间</button></div></div>
+<div class="bar" id="legend"></div>
+<canvas id="plot"></canvas><input id="auxTitle" class="plotTitle" aria-label="副图标题" maxlength="100" placeholder="副图标题" autocomplete="off" title="点击编辑副图标题" hidden><canvas id="aux" hidden></canvas>
+<div class="row" id="zoom"><small>起点</small><input id="lo" type="range" aria-label="区间起点" min="0" max="1000" value="0"><small>终点</small><input id="hi" type="range" aria-label="区间终点" min="0" max="1000" value="1000"></div>
+<div id="hint"></div><div id="delta" hidden></div>
+<div id="statbox" hidden>
+<div class="tools gate"><label><input id="gateEnabled" type="checkbox"> 按功率筛选</label><label>记录阈值　&gt; <input id="gateWatts" type="number" value="1.0" step="0.1" min="0"> W</label><small id="gateHint">只影响下表统计，原始记录与自动停止保持不变。</small></div>
+<div class="scroll"><table><thead><tr><th>区间</th><th>点数</th><th>时长</th><th>平均 V</th><th>平均 A</th><th>平均 W</th><th>电压极差 mV</th><th>容量 Ah</th><th>能量 Wh</th></tr></thead><tbody id="statdata"></tbody></table></div>
+<small>电压极差为所选记录点的最高与最低电压之差，包含档位变化，不能代替表端纹波测量。</small></div>
+<small id="timing" hidden></small>
+<div class="summary">
+<div><small>记录时长</small><b id="duration">00:00:00</b></div><div><small>采样点数</small><b id="count">0 点</b></div><div><small>累计容量</small><b id="charge">0.000000 Ah</b></div><div><small>累计能量</small><b id="energy">0.0000 Wh</b></div>
+</div>
+</section>
+<footer><span id="transport"></span><span>MeterMac　0.5.0-beta13</span><span>本地记录 · 请在退出前导出</span></footer>
+<details id="rawReports" hidden inert><summary>原始报文采集（可选）</summary><div class="tools">
+<button class="primary" id="tapStart" disabled>采集 30 秒</button><button id="tapEnd" disabled>结束采集</button><button id="tapSave" disabled>导出诊断 JSON</button><button id="tapClear" disabled>清除诊断</button></div>
+<p id="tapText" role="status">先连接 X3 或 X3 SE，点击「采集 30 秒」，再接入待充电设备。可同时使用协议监听。</p>
+<details style="margin-top:10px"><summary>采集范围与隐私</summary>
+<p>只记录本页选中的电流表在握手后上报的输入报告。跳过已知握手和配对信息响应。未知报告及厂商报文可能包含标识符，分享前请检查 JSON。数据仅保存在本地，刷新前请导出。X3 V2.01 / V2.02 最多 20,000 帧，其他版本最多 12,000 帧，另有 4 MiB 原始数据上限。</p>
+<p>连接后自动监听。设备一次转发一路，可能错过短握手。表端字段可能保留上次的值，未确认时不能当作本次申请。</p></details>
+</details>
+
+
+<div id="settings" hidden><div class="block" role="dialog" aria-modal="true" aria-label="显示设置">
+<h2>显示设置</h2>
+<p class="dim">纵轴上限倍数</p>
+<label class="field">电压 VBUS<input id="scaleV" type="number" min="1" max="10" step="0.05" value="1.05"></label>
+<label class="field">电流 IBUS<input id="scaleA" type="number" min="1" max="10" step="0.05" value="1.1"></label>
+<label class="field">功率 POWER<input id="scaleW" type="number" min="1" max="10" step="0.05" value="1.15"></label>
+<p class="dim">曲线颜色 · 先选曲线，再点色块或输入色值</p>
+<div id="colors" role="group" aria-label="选择曲线"></div>
+<div class="colorEdit"><div id="swatches" role="group" aria-label="预设颜色"></div>
+<label class="field"><b id="colorName"></b><input id="hexCode" type="text" maxlength="7" autocomplete="off" spellcheck="false" aria-label="十六进制颜色" placeholder="#32db77"></label>
+<small id="colorError" role="alert" hidden>请输入 # 和 6 位十六进制色值</small></div>
+<div class="row"><button id="defaults">恢复默认</button><div class="tools"><button id="cancel">取消</button><button class="primary" id="apply">保存</button></div></div>
+</div></div>
+</main>
+<script>/*PROTOCOL*/</script>
+<script>/*SAMPLES*/</script>
+<script>/*FORMATS*/</script>
+<script>(() => {
+const iconSources=/*ICON_SOURCES*/;
+/*BADGES*/
+/*JOBS*/
+/*SEGMENTS*/
+/*CLIENT*/
+/*LISTENER*/
+/*FEATURES*/
+})();</script>
+</html>

@@ -1,0 +1,20 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build intermediates
+macos/build/
+windows/build/
+
+# Third-party SDK downloaded automatically by windows/build.sh
+windows/vendor/
+
+# Prebuilt Release artifacts (upload to GitHub Releases instead of committing to Git)
+release/
+*.exe
+*.app/
+*.zip
+*.7z
+*.dmg
